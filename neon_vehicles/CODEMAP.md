@@ -39,6 +39,10 @@ Vehicles made in the editor are saved in `own_vehicles/`, at the top of the proj
 
 - `boat_models.gd` (`BoatModels`): six boats nobody rides, made in code, small ones first: their look (`mesh`), speed, hull (`hull`, for the foam along it), and what is solid (`solid`). Whoever has water sails them. Add one: a row in each of its lists, and a case in `mesh`.
 
+## neon_vehicles/shuttles/ (what carries people, for whoever has a line for it)
+
+- `shuttle_model.gd` (`ShuttleModel`): an open air shuttle on four ducted fans for people and bikes, made in code, the same at both ends: its look (`mesh`, `ramp`), its sizes, and what is solid (`solid`). Whoever has a line flies it, lets its ramps down and carries what stands on it.
+
 ## neon_vehicles/models/ (your own models, ModelOverride)
 
 - `vehicle_slots.tscn`: nothing but ModelSlots, which put the vehicles', traffic's and parts' ids in the Models dock.
