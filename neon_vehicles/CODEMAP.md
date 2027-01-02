@@ -35,6 +35,10 @@ Vehicles made in the editor are saved in `own_vehicles/`, at the top of the proj
 - Flying craft (in the city they fly by `bubble_city/air/`): `flyer_maker.gd`: makes one up for a role from a number (`make`; what fits which hull: `DIC_FITS`). `flyer_check.gd`: says what is unsafe about one (`problems`: lift, balance, blades, overlaps, weapons). `kit_flyer.gd`: the 20 hulls and their mounts. `kit_flyer_parts.gd`: fans, rotors, thrusters, arms, fins, landing gear, weapons, markings and the rest.
 - `kit_bodies.gd`: the seven striped car and van bodies and the hearse's as cross-sections, and where their mounts are. `kit_parts.gd`: the wheels, lamps, bumpers, racks, wings, engines, tanks, turret and the rest. A new part needs its name in `STR_PARTS` and a ModelSlot in `neon_vehicles/models/vehicle_slots.tscn`.
 
+## neon_vehicles/boats/ (boats for the background)
+
+- `boat_models.gd` (`BoatModels`): six boats nobody rides, made in code, small ones first: their look (`mesh`), speed, and what is solid (`solid`). Whoever has water sails them. Add one: a row in each of its lists, and a case in `mesh`.
+
 ## neon_vehicles/models/ (your own models, ModelOverride)
 
 - `vehicle_slots.tscn`: nothing but ModelSlots, which put the vehicles', traffic's and parts' ids in the Models dock.
