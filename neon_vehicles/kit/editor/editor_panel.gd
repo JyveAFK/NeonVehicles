@@ -26,6 +26,7 @@ var nodEra: OptionButton
 var nodWhere: OptionButton
 var nodCommon: SpinBox
 var nodWeight: SpinBox
+var nodChassis: OptionButton
 var nodCarries: SpinBox
 var nodCooling: SpinBox
 var nodSize: Label
@@ -228,7 +229,11 @@ func _make_vehicle(nodColumn: VBoxContainer) -> void:
 	nodColumn.add_child(row("Drives", nodWhere, FLT_LABEL))
 	nodCommon = _number(nodColumn, "How common", spin(0.0, 10.0, 0.05, "(saloon 5)"), func(fltValue: float) -> void: nodEditor.resRecipe.fltCommon = fltValue, true)
 	nodWeight = _number(nodColumn, "Weight", spin(50.0, 500000.0, 10.0, "kg"), func(fltValue: float) -> void: nodEditor.resRecipe.fltWeight = fltValue, true)
-	arrGround = [nodHandling.get_parent(), nodCooling.get_parent(), nodLine, nodForSale, nodGoodFor.get_parent(), nodLineBelow, nodTraffic, nodEra.get_parent(), nodWhere.get_parent(), nodCommon.get_parent()]
+	nodChassis = Ui.options(VehicleRecipe.STR_CHASSIS, 1, func(intIndex: int) -> void:
+		nodEditor.resRecipe.intChassis = intIndex as VehicleRecipe.Chassis
+		nodEditor.changed("", true))
+	nodColumn.add_child(row("Chassis", nodChassis, FLT_LABEL))
+	arrGround = [nodChassis.get_parent(), nodHandling.get_parent(), nodCooling.get_parent(), nodLine, nodForSale, nodGoodFor.get_parent(), nodLineBelow, nodTraffic, nodEra.get_parent(), nodWhere.get_parent(), nodCommon.get_parent()]
 
 
 func _make_part(nodColumn: VBoxContainer) -> void:
@@ -365,6 +370,7 @@ func refresh() -> void:
 	nodWhere.selected = resRecipe.intWhere
 	nodCommon.value = resRecipe.fltCommon
 	nodWeight.value = resRecipe.fltWeight
+	nodChassis.selected = resRecipe.intChassis
 	nodCarries.value = resRecipe.carries()
 	nodCooling.value = resRecipe.fltCooling
 	_fill_part(resRecipe)

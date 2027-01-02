@@ -12,9 +12,13 @@ enum Era { OLD, CONTEMPORARY, FUTURISTIC }
 ## In the traffic: on any road; only on highways, which it never leaves for the streets; only outside the city; only as one of a
 ## TrafficBand or parked by the police, never as an ordinary car.
 enum Where { ANYWHERE, HIGHWAYS, WILDS, SPECIAL }
+## How strong its chassis is: how well it stands being rammed (RamSettings.pckChassisTakes), and how many of the ram and the side spikes
+## (RamParts) it can bear: none, none, one or both.
+enum Chassis { LIGHT, STANDARD, STRONG, HEAVY }
 
 const STR_ERAS: Array[String] = ["Old", "Contemporary", "Futuristic"]
 const STR_WHERES: Array[String] = ["On any road", "Highways only", "Outside the city", "Never by itself"]
+const STR_CHASSIS: Array[String] = ["Light", "Standard", "Strong: one of ram and spikes", "Heavy: a ram and spikes"]
 const STR_DRIVES: Array[String] = ["Car", "Hoverbike", "Jetski", "Microlight", "Bicycle", "Motorbike", "Flying craft"]
 ## How each drives unless resHandling says otherwise: neon_vehicles/player/handling/<this>.tres. The last only fills the place of a flying craft.
 const STR_HANDLING: Array[String] = ["car", "hoverbike", "jetski", "microlight", "bicycle", "motorbike", "hoverbike"]
@@ -41,6 +45,9 @@ const INT_ANY_STRIPES: int = -1
 @export_range(0, 1000) var intCarries: int = 0
 ## How fast a pizza cools in it, as times the usual, on top of what the box does (PizzaBox.fltCooling). The hearse is warm.
 @export_range(0.0, 2.0, 0.05) var fltCooling: float = 1.0
+
+## How strong it is when somebody rams it.
+@export var intChassis: Chassis = Chassis.STANDARD
 
 @export_group("In the air")
 ## What a flying craft is for, which says where it flies and whether it may carry weapons (FlyerRoles).

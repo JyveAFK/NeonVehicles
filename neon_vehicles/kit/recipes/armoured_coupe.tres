@@ -53,6 +53,7 @@ strBody = "armoured_coupe"
 arrFittings = Array[ExtResource("2_fitting")]([SubResource("lamp_square_on_lamp"), SubResource("lamp_tail_on_tail"), SubResource("indicator_on_indicator_front"), SubResource("indicator_on_indicator_back"), SubResource("mirror_on_mirror"), SubResource("antenna_on_antenna"), SubResource("slats_on_roof"), SubResource("wing_lip_on_wing")])
 resHandling = ExtResource("handling")
 intCarries = 18
+intChassis = 2
 strWheel = "wheel_offroad"
 fltWheelRadius = 0.56
 fltWheelWidth = 0.42

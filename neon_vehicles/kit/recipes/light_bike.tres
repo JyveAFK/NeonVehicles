@@ -48,6 +48,7 @@ strBody = "light_bike"
 arrFittings = Array[ExtResource("2_fitting")]([SubResource("lamp_twin_on_lamp"), SubResource("lamp_tail_on_tail"), SubResource("seat_on_seat"), SubResource("handlebars_on_bars"), SubResource("engine_block_on_engine"), SubResource("glow_strip_on_glow")])
 intDrive = 5
 intCarries = 4
+intChassis = 0
 strWheel = "wheel_race"
 fltWheelRadius = 0.44
 fltWheelWidth = 0.18

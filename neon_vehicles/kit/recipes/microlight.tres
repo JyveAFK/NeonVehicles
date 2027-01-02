@@ -43,6 +43,7 @@ strName = "microlight"
 strBody = "microlight"
 arrFittings = Array[ExtResource("1_inmtc")]([SubResource("Resource_uen7m"), SubResource("Resource_5cx13"), SubResource("Resource_ul6yk"), SubResource("Resource_7kbmh"), SubResource("Resource_txuyb"), SubResource("Resource_bdrf3")])
 intDrive = 3
+intChassis = 0
 fltWheelRadius = 0.22
 fltWheelWidth = 0.1
 fltBackRadius = 0.25

@@ -25,11 +25,13 @@ class Party:
 	var vc2Half: Vector2 = Vector2(1.0, 2.1)
 	## Kilograms.
 	var fltWeight: float = 1300.0
-	## How much its front, and the rest of it, harms what it hits, and how much of a hit there it takes: times the usual.
+	## How much its front, its sides and its back harm what it hits, and how much of a hit there each takes: times the usual.
 	var fltGivesFront: float = 1.0
 	var fltGivesSide: float = 1.0
+	var fltGivesBack: float = 1.0
 	var fltTakesFront: float = 1.0
 	var fltTakesSide: float = 1.0
+	var fltTakesBack: float = 1.0
 
 	## As a body in the scene stands and moves.
 	static func of(nodBody: Node3D, vc3Speed: Vector3, arrOutlines: Array[Array], vc2HalfSize: Vector2, fltKilos: float) -> Party:
@@ -59,10 +61,10 @@ class Party:
 		return Flank.BACK if -fltAhead > fltAside else Flank.SIDE
 
 	func gives(intSide: Flank) -> float:
-		return fltGivesFront if intSide == Flank.FRONT else fltGivesSide
+		return fltGivesFront if intSide == Flank.FRONT else fltGivesSide if intSide == Flank.SIDE else fltGivesBack
 
 	func takes(intSide: Flank) -> float:
-		return fltTakesFront if intSide == Flank.FRONT else fltTakesSide
+		return fltTakesFront if intSide == Flank.FRONT else fltTakesSide if intSide == Flank.SIDE else fltTakesBack
 
 
 ## What comes of it, for the first (A) and the second (B).

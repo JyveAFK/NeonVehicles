@@ -154,5 +154,9 @@ static func bumper_of(intMode: int) -> Vector2:
 	return PlayerVehicles.half(intMode) if PlayerVehicles.has(intMode) else ARR_BUMPERS[intMode]
 
 
+static func chassis_of(intMode: int) -> VehicleRecipe.Chassis:
+	return recipe_of(intMode).intChassis if recipe_of(intMode) != null else VehicleRecipe.Chassis.STANDARD if is_car(intMode) else VehicleRecipe.Chassis.LIGHT
+
+
 static func weight_of(intMode: int) -> float:
 	return PlayerVehicles.weight(intMode) if PlayerVehicles.has(intMode) else ARR_WEIGHTS[intMode]
