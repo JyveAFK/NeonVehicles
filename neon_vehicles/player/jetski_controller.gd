@@ -103,6 +103,16 @@ func teleport(trnTo: Transform3D) -> void:
 	reset_physics_interpolation()
 
 
+## What it lies on has moved: goes along by vc3By and turns fltTurn (radians), without that being speed of its own.
+func carry(vc3By: Vector3, fltTurn: float) -> void:
+	global_position += vc3By
+	if is_zero_approx(fltTurn):
+		return
+	fltHeading = wrapf(fltHeading + fltTurn, -PI, PI)
+	rotation = Vector3(0.0, fltHeading, 0.0)
+	velocity = velocity.rotated(Vector3.UP, fltTurn)
+
+
 ## Someone gets on, or off.
 func set_live(bolOn: bool) -> void:
 	bolLive = bolOn

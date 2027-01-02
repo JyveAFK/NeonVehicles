@@ -261,6 +261,23 @@ func teleport(trnTo: Transform3D) -> void:
 		nodCamera.reset_physics_interpolation()
 
 
+## What it stands on has moved: goes along by vc3By and turns fltTurn (radians), without that being speed of its own.
+func carry(vc3By: Vector3, fltTurn: float) -> void:
+	nodBall.global_position += vc3By
+	global_position += vc3By
+	_vc3LastGround += vc3By
+	if is_zero_approx(fltTurn):
+		return
+	fltHeading = wrapf(fltHeading + fltTurn, -PI, PI)
+	_fltCamHeading = wrapf(_fltCamHeading + fltTurn, -PI, PI)
+	vc3Up = vc3Up.rotated(Vector3.UP, fltTurn)
+	# It sits where the ball meets the ground, which on a slope is not right below the ball.
+	global_transform = Transform3D(_basis_for(fltHeading, vc3Up), nodBall.global_position - vc3Up * fltBallRadius)
+	nodBall.linear_velocity = nodBall.linear_velocity.rotated(Vector3.UP, fltTurn)
+	nodBall.angular_velocity = nodBall.angular_velocity.rotated(Vector3.UP, fltTurn)
+	_vc3LastVelocity = _vc3LastVelocity.rotated(Vector3.UP, fltTurn)
+
+
 ## Hit by something: changes its speed by vc3Change (m/s) and sets it spinning (radians a second, left
 ## is positive). It slides and spins with nobody steering until both have died away.
 func knock(vc3Change: Vector3, fltSpin: float) -> void:
