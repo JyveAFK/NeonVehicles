@@ -54,11 +54,14 @@ var _fltTurnOut: float = 1.0
 ## The way round something in front that it has picked, so that it doesn't dither: -1, 0 or 1, for this long.
 var _fltRound: float = 0.0
 var _fltRoundLeft: float = 0.0
+var _arrThrough: Array[RID] = []
 var _prmFeel: PhysicsRayQueryParameters3D
 
 
-func setup(nodCarIn: CarController) -> void:
+## arrThrough: what its feelers see through, such as the one it chases.
+func setup(nodCarIn: CarController, arrThrough: Array[RID] = []) -> void:
 	nodCar = nodCarIn
+	_arrThrough = arrThrough.duplicate()
 	# Before the car, which reads the pedals the same tick.
 	process_physics_priority = nodCar.process_physics_priority - 1
 
@@ -163,7 +166,8 @@ func _free(fltWay: float, fltReach: float) -> float:
 	var vc3Way: Vector3 = (-nodCar.global_basis.z).rotated(nodCar.global_basis.y.normalized(), -fltWay)
 	var vc3From: Vector3 = nodCar.global_position + nodCar.global_basis.y * FLT_FEEL_HEIGHT
 	if _prmFeel == null:
-		_prmFeel = PhysicsRayQueryParameters3D.create(vc3From, vc3From, nodCar.intGroundMask, [nodCar.nodBall.get_rid()])
+		_arrThrough.append(nodCar.nodBall.get_rid())
+		_prmFeel = PhysicsRayQueryParameters3D.create(vc3From, vc3From, nodCar.intGroundMask, _arrThrough)
 	_prmFeel.from = vc3From
 	_prmFeel.to = vc3From + vc3Way * fltReach
 	var dicHit: Dictionary = nodCar.get_world_3d().direct_space_state.intersect_ray(_prmFeel)
