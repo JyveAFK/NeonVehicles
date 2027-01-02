@@ -192,3 +192,8 @@ Jyve's 20 pictures, without real names or logos. How to use it: [VEHICLE_EDITOR.
 - **29 ready-made ones** in `neon_vehicles/kit/recipes/`. Costs of parts are guesses.
 - **Heights** (Jyve): personal craft and taxis between the towers, larger ones just above the roofs, couriers higher, cargo ships highest.
 - **Not yet**: flying one yourself.
+
+## Boats for the background (as built)
+
+Jyve's go 2027-01-02. Six designs to look at, not to ride, in the traffic's material with their lights always on: a fishing boat, a cabin boat, a sailing boat, a tug with a barge, a container ship (96 m) and a
+passenger ship (84 m). They go 3.5 to 7 m/s. Where they sail is up to the city or game that uses them.
