@@ -29,6 +29,11 @@ const FLT_SLOW: float = 8.0
 const FLT_RUN_UP_NEAR: float = 20.0
 const FLT_RUN_UP: float = 32.0
 const FLT_RUN_UP_MOST: float = 3.0
+## The other is behind it, further round than this (radians), with a wall on that side: it turns right about the other way, until the other is
+## no further round than the second, or for this long, seconds.
+const FLT_ABOUT: float = 1.4
+const FLT_ABOUT_DONE: float = 0.8
+const FLT_ABOUT_MOST: float = 7.0
 
 ## After a hit it drops back until it is this far off, metres, but no longer than this, seconds. Then it comes again.
 var fltDropBack: float = 15.0
@@ -51,6 +56,9 @@ var fltResting: float = 0.0
 ## Driving on for a run-up, seconds left.
 var fltRunUp: float = 0.0
 var _fltTurnOut: float = 1.0
+## Turning right about, away from a wall: -1 or 1 for which way, and for how much longer.
+var _fltAbout: float = 1.0
+var _fltAboutLeft: float = 0.0
 ## The way round something in front that it has picked, so that it doesn't dither: -1, 0 or 1, for this long.
 var _fltRound: float = 0.0
 var _fltRoundLeft: float = 0.0
@@ -105,6 +113,13 @@ func _physics_process(fltDelta: float) -> void:
 	elif fltNear < FLT_RUN_UP_NEAR and absf(fltTurn) > 0.9 and _level(vc3Speed).length() < FLT_SLOW:
 		fltRunUp = FLT_RUN_UP_MOST
 	var fltAround: float = _round_walls(vc2To.length() if fltRunUp <= 0.0 else FLT_FEEL_MOST)
+	if fltAround != 0.0 and fltRunUp <= 0.0 and _fltAboutLeft <= 0.0 and absf(fltTurn) > FLT_ABOUT and fltTurn * fltAround < 0.0:
+		_fltAbout = signf(fltAround)
+		_fltAboutLeft = FLT_ABOUT_MOST
+	if _fltAboutLeft > 0.0:
+		_fltAboutLeft = _fltAboutLeft - fltDelta if absf(fltTurn) > FLT_ABOUT_DONE else 0.0
+		if fltAround == 0.0 and _fltAboutLeft > 0.0:
+			fltTurn = _fltAbout * PI * 0.5
 	if fltAround != 0.0:
 		fltTurn = fltAround
 	nodCar.fltSteerOverride = clampf(fltTurn / FLT_FULL_LOCK, -1.0, 1.0)
