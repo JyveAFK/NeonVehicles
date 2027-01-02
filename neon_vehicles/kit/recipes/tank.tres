@@ -36,6 +36,7 @@ strBody = "tank"
 arrFittings = Array[ExtResource("2_fitting")]([SubResource("lamp"), SubResource("tail"), SubResource("ind_f"), SubResource("ind_b"), SubResource("ant")])
 resHandling = ExtResource("handling")
 intCarries = 40
+intChassis = 3
 strWheel = "wheel_disc"
 fltWheelRadius = 0.46
 fltWheelWidth = 0.5

@@ -15,6 +15,9 @@ const STR_PATH: String = "res://neon_vehicles/player/ramming/ram_settings.tres"
 ## Seconds before the same two can harm each other again.
 @export_range(0.0, 3.0, 0.05) var fltRest: float = 0.5
 
+## How much of a hit a vehicle takes by its chassis (VehicleRecipe.Chassis), times the usual.
+@export var pckChassisTakes: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 0.75, 0.5])
+
 @export_group("Moving")
 ## The share of the speed they met with that they bounce apart with.
 @export_range(0.0, 1.0, 0.05) var fltBounce: float = 0.3
@@ -29,6 +32,15 @@ const STR_PATH: String = "res://neon_vehicles/player/ramming/ram_settings.tres"
 ## Into each other, they are pushed apart this fast for each metre, and at most this fast, metres a second.
 @export var fltApart: float = 5.0
 @export var fltApartMost: float = 4.0
+
+
+func chassis_takes(intChassis: int) -> float:
+	return pckChassisTakes[clampi(intChassis, 0, pckChassisTakes.size() - 1)]
+
+
+## How many of the ram and the spikes a chassis can bear.
+static func pieces(intChassis: int) -> int:
+	return maxi(intChassis - VehicleRecipe.Chassis.STANDARD, 0)
 
 
 static func load_shared() -> RamSettings:

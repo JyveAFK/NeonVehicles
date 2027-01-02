@@ -52,6 +52,7 @@ arrFittings = Array[ExtResource("2_fitting")]([SubResource("bumper_chrome_on_bum
 resHandling = ExtResource("handling")
 intCarries = 55
 fltCooling = 0.15
+intChassis = 2
 strWheel = "wheel_road"
 fltWheelRadius = 0.36
 fltWheelWidth = 0.25

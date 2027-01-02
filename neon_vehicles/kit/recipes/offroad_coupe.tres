@@ -52,6 +52,7 @@ script = ExtResource("1_recipe")
 strName = "offroad coupe"
 strBody = "offroad_coupe"
 arrFittings = Array[ExtResource("2_fitting")]([SubResource("lamp_round_on_lamp"), SubResource("lamp_tail_on_tail"), SubResource("indicator_on_indicator_front"), SubResource("indicator_on_indicator_back"), SubResource("mirror_on_mirror"), SubResource("antenna_on_antenna"), SubResource("engine_block_on_side"), SubResource("bumper_on_bumper_front")])
+intChassis = 2
 strWheel = "wheel_offroad"
 fltWheelRadius = 0.57
 fltWheelWidth = 0.46

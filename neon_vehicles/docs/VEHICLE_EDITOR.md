@@ -35,6 +35,8 @@ Any body goes with any controller, so a coupe without wheels driven as a hoverbi
 
 **Drive** takes it to the test track as it is, saved or not. **Esc** there comes back.
 
+**Chassis** is how well it stands being rammed, and what it can bear to ram with: light and standard nothing, strong a ram or side spikes, heavy both. Vans and buggies are strong, trucks heavy.
+
 **In the city's traffic** adds a saved car to the ordinary traffic, as often as **How common** says. Only cars: the rest have nobody to drive them there.
 **Looks** is old, contemporary or futuristic, for the option "Road vehicles". **Drives** is any road, highways only, or outside the city only.
 
