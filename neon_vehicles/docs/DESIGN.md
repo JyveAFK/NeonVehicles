@@ -34,7 +34,7 @@ Written in `neon_vehicles/player/` and `game/ui/city_map_view.gd`. Not yet run i
 - **Hitting walls** (Jyve 2026-12-27; tested in Godot in the cloud): every vehicle can back off a wall at once. How
   much speed a hit costs: "How hard a hit is". The car and bicycle's ball would also grip the wall with its spin and roll
   up it: `CarController._stop_wall_climb`.
-- **How hard a hit is** (Jyve 2026-12-28; tested in Godot in the cloud; `neon_vehicles/player/hits/`): a `HitFeel` file holds two graphs,
+- **How hard a hit is** (Jyve 2026-12-28; tested in Godot in the cloud; `neon_shared/hits/`): a `HitFeel` file holds two graphs,
   multiplied: the angle to the wall (0 sliding along it, 90 straight into it) and the speed. The result, the hardness from
   0 to 1, sets the damage, what the pizzas lose, how long the engine is out and how much the view shakes. The speed lost
   follows the angle graph. Under 30 degrees you slide on with nearly all of it and the nose swings along the wall

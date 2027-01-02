@@ -1,7 +1,7 @@
 class_name WearSettings
 extends Resource
 ## What landings and driving cost, what damage does, the smoke, and how far a tank goes. How bad a crash is
-## and what it does is in HitFeel (neon_vehicles/player/hits/). The values in use are in neon_vehicles/player/wear_settings.tres:
+## and what it does is in HitFeel (neon_shared/hits/). The values in use are in neon_vehicles/player/wear_settings.tres:
 ## open it in the inspector to change them. What a garage charges is in GarageSettings.
 
 const STR_PATH: String = "res://neon_vehicles/player/wear_settings.tres"
