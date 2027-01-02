@@ -222,7 +222,7 @@ func _feel(intMode: int) -> void:
 	var bolSame: bool = intLast == intMode
 	vc3Last = vc3Now
 	intLast = intMode
-	if not bolSame or nodPlayer.is_sinking() or intMode == Rides.Mode.JETSKI: # Water gives.
+	if not bolSame or nodPlayer.is_sinking() or Rides.is_jetski(intMode): # Water gives.
 		return
 	var fltLanding: float = maxf(fltStopped - resSettings.fltLandingFrom, 0.0) * resSettings.fltLandingShare
 	if fltLanding <= 0.0:

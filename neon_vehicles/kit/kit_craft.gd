@@ -30,6 +30,14 @@ const DIC_MOUNTS: Dictionary[String, Dictionary] = {
 		"Nose": [Vector3(0.0, 0.3, -1.3), Vector3(1.0, 0.6, 0.8)], "Delivery": [Vector3(0.0, 0.54, 1.18)], "Rider": [Vector3(0.0, 0.74, 0.35)],
 		"Hands_R": [Vector3(0.31, 0.88, -0.36)], "Feet": [Vector3(0.0, 0.36, 0.0)], "Headlight": [Vector3(0.0, 0.5, -1.35)],
 	},
+	"cargo_jetski": {
+		"Hood": [Vector3(0.0, 0.62, -0.78), Vector3(1.25, 1.0, 1.0), -16.0], "Seat": [Vector3(0.0, 0.46, 0.12), Vector3(1.2, 2.6, 0.95)], "Bars": [Vector3(0.0, 1.02, -0.5), Vector3(1.15, 1.0, 1.0)],
+		"Lamp": [Vector3(0.0, 0.52, -1.26), Vector3(1.5, 0.8, 1.0)], "Tail": [Vector3(0.0, 0.36, 1.73), Vector3(1.6, 0.6, 1.0)],
+		"Glow_R": [Vector3(0.645, 0.2, 0.25), Vector3(1.0, 1.2, 1.35)], "Side_R": [Vector3(0.58, 0.56, 0.5), Vector3(0.6, 0.8, 1.0)], "Exhaust_R": [Vector3(0.5, 0.36, 1.45)],
+		"Engine": [Vector3(0.0, 0.46, 0.7), Vector3(0.9, 0.5, 0.6)], "Wing": [Vector3(0.0, 1.0, 1.6), Vector3(0.75, 1.0, 0.8)], "Mirror_R": [Vector3(0.44, 1.14, -0.52)],
+		"Nose": [Vector3(0.0, 0.42, -1.3), Vector3(1.2, 0.6, 0.8)], "Rack": [Vector3(0.0, 0.46, 1.18), Vector3(0.72, 1.0, 0.36)], "Delivery": [Vector3(0.0, 0.63, 1.18)],
+		"Rider": [Vector3(0.0, 0.84, 0.08)], "Hands_R": [Vector3(0.36, 1.04, -0.48)], "Feet": [Vector3(0.0, 0.46, 0.0)], "Headlight": [Vector3(0.0, 0.56, -1.7)],
+	},
 	"microlight": {
 		"Sail": [VC3_HANG], "Nose": [Vector3(0.0, 0.68, -1.3), Vector3(1.0, 1.2, 1.4), -20.0], "Engine": [Vector3(0.0, 0.86, 0.47), Vector3(0.7, 0.7, 0.6)],
 		"Propeller": [Vector3(0.0, 1.05, 0.78)], "Lamp": [Vector3(0.0, 0.66, -1.69)], "Tail": [Vector3(0.0, 0.5, 0.79)],
@@ -82,6 +90,8 @@ static func make(strBody: String) -> ArrayMesh:
 			for fltSide: float in [-1.0, 1.0]:
 				_paint(objTool, Vector3(fltSide * 0.2, 0.2, -1.12), Vector3(0.42, 0.34, 0.95), Vector3(0.2, fltSide * 0.3, 0.0))
 			KitParts.bar(objTool, Vector3(0.0, 0.6, -0.55), Vector3(0.0, 0.86, -0.38), 0.08, COL_METAL)
+		"cargo_jetski":
+			_cargo_jetski(objTool)
 		"microlight":
 			_microlight(objTool)
 		"bicycle":
@@ -106,6 +116,25 @@ static func make(strBody: String) -> ArrayMesh:
 
 static func _paint(objTool: SurfaceTool, vc3At: Vector3, vc3Size: Vector3, vc3Turn: Vector3 = Vector3.ZERO) -> void:
 	KitParts.turned_box(objTool, Transform3D(Basis.from_euler(vc3Turn), vc3At), Vector3.ZERO, vc3Size, Color.WHITE, TrafficModels.Part.PAINT)
+
+
+## Two narrow hulls with pointed bows under a broad deck, a console with a screen, and behind the seat a flat bed for a load.
+static func _cargo_jetski(objTool: SurfaceTool) -> void:
+	for fltSide: float in [-1.0, 1.0]:
+		KitParts.box(objTool, Vector3(fltSide * 0.44, 0.04, 0.3), Vector3(0.36, 0.4, 2.8), TrafficModels.COL_TRIM)
+		_paint(objTool, Vector3(fltSide * 0.44, 0.3, 0.3), Vector3(0.38, 0.14, 2.82))
+		# The bow of each: in two steps up to a point.
+		_paint(objTool, Vector3(fltSide * 0.43, 0.2, -1.22), Vector3(0.32, 0.36, 0.62), Vector3(0.22, fltSide * 0.1, 0.0))
+		_paint(objTool, Vector3(fltSide * 0.4, 0.31, -1.6), Vector3(0.2, 0.2, 0.46), Vector3(0.42, fltSide * 0.22, 0.0))
+		# The sides of the bed.
+		KitParts.box(objTool, Vector3(fltSide * 0.58, 0.52, 1.18), Vector3(0.05, 0.3, 1.0), KitParts.COL_ACCENT)
+	KitParts.box(objTool, Vector3(0.0, 0.25, 0.25), Vector3(0.6, 0.2, 2.5), TrafficModels.COL_TRIM)
+	_paint(objTool, Vector3(0.0, 0.4, 0.25), Vector3(1.1, 0.1, 2.7))
+	KitParts.box(objTool, Vector3(0.0, 0.52, 0.7), Vector3(1.14, 0.3, 0.05), KitParts.COL_ACCENT)
+	# The console, its screen and the post of the bars.
+	_paint(objTool, Vector3(0.0, 0.62, -0.72), Vector3(0.52, 0.4, 0.62), Vector3(-0.1, 0.0, 0.0))
+	KitParts.turned_box(objTool, Transform3D(Basis(Vector3.RIGHT, 0.5), Vector3(0.0, 1.02, -0.84)), Vector3.ZERO, Vector3(0.62, 0.42, 0.04), TrafficModels.COL_GLASS)
+	KitParts.bar(objTool, Vector3(0.0, 0.76, -0.66), Vector3(0.0, 1.02, -0.5), 0.09, COL_METAL)
 
 
 ## The pod that hangs under the wing.

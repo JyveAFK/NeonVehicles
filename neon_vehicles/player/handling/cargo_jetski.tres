@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="JetskiHandling" format=3]
+
+[ext_resource type="Script" path="res://neon_vehicles/player/handling/jetski_handling.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+fltMaxSpeed = 21.0
+fltBoostMultiplier = 1.35
+fltAcceleration = 8.5
+fltTurnSpeed = 1.35
+fltGrip = 2.8
+fltDamper = 12.0
+fltBankDeg = 15.0
+fltNoseUpDeg = 5.0
+fltBob = 0.07
+fltBounce = 0.08

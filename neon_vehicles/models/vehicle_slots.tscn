@@ -354,6 +354,11 @@ script = ExtResource("2_slot")
 strModelId = "kit/body_jetski"
 bolAllowOverride = false
 
+[node name="KitBodyCargoJetski" type="Node3D" parent="."]
+script = ExtResource("2_slot")
+strModelId = "kit/body_cargo_jetski"
+bolAllowOverride = false
+
 [node name="KitBodyMicrolight" type="Node3D" parent="."]
 script = ExtResource("2_slot")
 strModelId = "kit/body_microlight"
@@ -847,6 +852,11 @@ bolAllowOverride = false
 [node name="PlayerRoverBuggy" type="Node3D" parent="."]
 script = ExtResource("2_slot")
 strModelId = "player/rover_buggy"
+bolAllowOverride = false
+
+[node name="PlayerCargoJetski" type="Node3D" parent="."]
+script = ExtResource("2_slot")
+strModelId = "player/cargo_jetski"
 bolAllowOverride = false
 
 [node name="KitBodyAirTaxi" type="Node3D" parent="."]
