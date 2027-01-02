@@ -1,12 +1,14 @@
 class_name RamParts
 extends RefCounted
-## What a strong chassis can bear to fight with (VehicleRecipe.intChassis): a heavy ram across the nose and a row of spikes down each side, in
-## plain boxes and cones sized to the vehicle. Only how they look: what they do is in Ramming.Party, for whoever has the two vehicles.
+## What a strong chassis can bear to fight with (VehicleRecipe.intChassis): a heavy ram across the nose, a row of spikes down each side, and a
+## hopper on the tail, in plain boxes, drums and cones sized to the vehicle. Only how they look: what the first two do is in Ramming.Party, for whoever has the
+## two vehicles, and what the hopper is for is up to the game.
 ##
-## Drop it in: RamParts.fit(model, half, ram, spikes) whenever that changes. It makes what is missing and hides what is off.
+## Drop it in: RamParts.fit(model, half, ram, spikes, hopper) whenever that changes. It makes what is missing and hides what is off.
 
 const STR_RAM: String = "HeavyRam"
 const STR_SPIKES: String = "SideSpikes"
+const STR_HOPPER: String = "TailHopper"
 const COL_STEEL: Color = Color(0.3, 0.31, 0.33)
 const COL_EDGE: Color = Color(0.72, 0.73, 0.75)
 ## How far they stick out, metres.
@@ -16,9 +18,10 @@ const FLT_SPIKES_APART: float = 0.55
 
 
 ## nodModel: its nose towards -z and the road at y 0. vc2Half: half its width and length, metres.
-static func fit(nodModel: Node3D, vc2Half: Vector2, bolRam: bool, bolSpikes: bool) -> void:
+static func fit(nodModel: Node3D, vc2Half: Vector2, bolRam: bool, bolSpikes: bool, bolHopper: bool = false) -> void:
 	_show(nodModel, STR_RAM, bolRam, _make_ram.bind(vc2Half))
 	_show(nodModel, STR_SPIKES, bolSpikes, _make_spikes.bind(vc2Half))
+	_show(nodModel, STR_HOPPER, bolHopper, _make_hopper.bind(vc2Half))
 
 
 static func _show(nodModel: Node3D, strName: String, bolOn: bool, cbMake: Callable) -> void:
@@ -54,6 +57,31 @@ static func _make_spikes(nodOn: Node3D, vc2Half: Vector2) -> void:
 		for intI: int in range(intSpikes):
 			_cone(nodOn, Vector3(fltSide * (vc2Half.x + 0.06), 0.6, (float(intI) - float(intSpikes - 1) * 0.5) * fltLong / float(intSpikes)), Vector3(fltSide, 0.0, 0.0), 0.08,
 				FLT_SPIKE_OUT)
+
+
+## Three drums lying side by side in a cradle on the tail, over a chute that opens just above the road.
+static func _make_hopper(nodOn: Node3D, vc2Half: Vector2) -> void:
+	var fltTail: float = vc2Half.y
+	var fltWide: float = vc2Half.x * 1.5
+	PlayerModels._box(nodOn, "Cradle", Vector3(0.0, 0.74, fltTail + 0.2), Vector3(fltWide, 0.1, 0.44), COL_STEEL)
+	for fltSide: float in [-1.0, 1.0]:
+		PlayerModels._box(nodOn, "Arm", Vector3(fltSide * fltWide * 0.5, 0.86, fltTail + 0.18), Vector3(0.08, 0.36, 0.5), COL_STEEL)
+	for intI: int in range(3):
+		var mshDrum: CylinderMesh = CylinderMesh.new()
+		mshDrum.top_radius = 0.18
+		mshDrum.bottom_radius = 0.18
+		mshDrum.height = fltWide * 0.3
+		mshDrum.radial_segments = 10
+		mshDrum.rings = 1
+		mshDrum.material = PlayerModels._material(COL_EDGE, 0.0)
+		var nodDrum: MeshInstance3D = MeshInstance3D.new()
+		nodDrum.name = "Drum"
+		nodDrum.mesh = mshDrum
+		nodDrum.position = Vector3((float(intI) - 1.0) * fltWide * 0.32, 0.97, fltTail + 0.22)
+		nodDrum.rotation.z = PI * 0.5
+		nodOn.add_child(nodDrum)
+	var nodChute: MeshInstance3D = PlayerModels._box(nodOn, "Chute", Vector3(0.0, 0.5, fltTail + 0.24), Vector3(fltWide * 0.6, 0.46, 0.1), COL_STEEL)
+	nodChute.rotation.x = -0.35
 
 
 ## A spike whose foot is at vc3At, pointing vc3Way.
