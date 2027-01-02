@@ -10,7 +10,8 @@ extends RefCounted
 ## and in neon_vehicles/models/vehicle_slots.tscn.
 ##
 ## Yours from the vehicle editor that are for sale (VehicleRecipe.bolForSale) come after all of those, numbered from Rides.Mode.size() on
-## in load_own(). Those numbers change as you make more, so a saved game goes by their files (own_files, CourierKit).
+## in load_own(), and after those the ones a game brings of its own. Those numbers change as you make more, so a saved game goes by their files
+## (own_files, CourierKit).
 
 ## The first Rides.Mode that has a row here.
 const INT_FIRST: int = 10
@@ -76,6 +77,8 @@ static var dicLent: Dictionary = {}
 
 ## Yours: those for sale, and those you have bought; and a row for each, measured when it is first asked for.
 static var arrOwn: Array[VehicleRecipe] = []
+## How many of those, the last ones, are not yours but the game's.
+static var intGames: int = 0
 static var _dicOwnRows: Dictionary[int, Dictionary] = {}
 static var _arrAll: Array[int] = []
 
@@ -86,8 +89,9 @@ static var _arrRecipes: Array[VehicleRecipe] = []
 
 ## Finds yours, when a world starts, before anything asks for vehicles. pckBought: the files of those bought, which stay
 ## yours if they are no longer for sale.
+## pckGames: the recipes a game has in folders of its own, each always there; whether you own one is for the game to say.
 ## Only a file's name counts here, not its folder: older saved games have them in another one.
-static func load_own(pckBought: PackedStringArray) -> void:
+static func load_own(pckBought: PackedStringArray, pckGames: PackedStringArray = PackedStringArray()) -> void:
 	arrOwn.clear()
 	_dicOwnRows.clear()
 	_arrAll.clear()
@@ -100,18 +104,32 @@ static func load_own(pckBought: PackedStringArray) -> void:
 			arrOwn.append(resRecipe)
 	if not arrOwn.is_empty():
 		print("[PlayerVehicles] %d of your own from the vehicle editor" % arrOwn.size())
+	intGames = 0
+	for strGames: String in pckGames:
+		var resGames: VehicleRecipe = load(strGames) as VehicleRecipe
+		if can_lend(resGames):
+			arrOwn.append(resGames)
+			intGames += 1
 
 
 static func is_own(intMode: int) -> bool:
 	return intMode >= Rides.Mode.size()
 
 
-## All the vehicles in the order they are listed: the bicycle, yours, then the rest of Rides.ARR_VEHICLES. Not to be changed.
+## Whether it is one of pckGames (load_own).
+static func is_games(intMode: int) -> bool:
+	return is_own(intMode) and intMode >= count() - intGames and intMode < count()
+
+
+## All the vehicles in the order they are listed: the bicycle, yours, the rest of Rides.ARR_VEHICLES, then the game's own. Not to be changed.
 static func all() -> Array[int]:
 	if _arrAll.is_empty():
 		_arrAll.assign(Rides.ARR_VEHICLES)
 		for intI: int in range(arrOwn.size()):
-			_arrAll.insert(intI + 1, Rides.Mode.size() + intI)
+			if is_games(Rides.Mode.size() + intI):
+				_arrAll.append(Rides.Mode.size() + intI)
+			else:
+				_arrAll.insert(intI + 1, Rides.Mode.size() + intI)
 	return _arrAll
 
 
