@@ -42,17 +42,8 @@ const DIC_MOUNTS: Dictionary[String, String] = {
 ## The names of your own parts: the files in the kit folders of your models, and the ids given in the Models dock.
 static func own_parts() -> PackedStringArray:
 	var pckOut: PackedStringArray = PackedStringArray()
-	for strId: String in ModelOverride.get_mapped_ids():
-		if strId.begins_with(VehicleKit.STR_ID):
-			pckOut.append(strId.trim_prefix(VehicleKit.STR_ID))
-	for strFolder: String in ["scenes", "meshes"]:
-		var strIn: String = ModelOverride.get_folder().path_join(strFolder).path_join(VehicleKit.STR_ID)
-		if not DirAccess.dir_exists_absolute(strIn):
-			continue
-		for strFile: String in DirAccess.get_files_at(strIn):
-			var strName: String = strFile.trim_suffix(".import").trim_suffix(".remap").get_basename()
-			if not pckOut.has(strName) and ModelOverride.has_override(VehicleKit.STR_ID + strName):
-				pckOut.append(strName)
+	for strId: String in ModelOverride.get_own_ids(VehicleKit.STR_ID):
+		pckOut.append(strId.trim_prefix(VehicleKit.STR_ID))
 	return pckOut
 
 

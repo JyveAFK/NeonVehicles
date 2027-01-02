@@ -19,7 +19,7 @@ extends Node3D
 signal model_ready(nodModel: Node3D, bolOverride: bool)
 
 ## Stable id for this model, e.g. "train/engine" (a path-like name: it is also where a model
-## is found by name, user_models/scenes/train/engine.glb).
+## is found by name, user_assets/<pack>/scenes/train/engine.glb).
 @export var strModelId: String = ""
 ## Untick to always keep the placeholder here.
 @export var bolAllowOverride: bool = true

@@ -215,7 +215,7 @@ static func part(strPart: String, matCar: Material) -> ArrayMesh:
 		return mshOut
 	mshOut = kit_part(strPart)
 	if mshOut == null:
-		_warn("There is no part %s, in the kit or among your models (user_models/scenes/%s%s.glb)" % [strPart, STR_ID, strPart])
+		_warn("There is no part %s, in the kit or among your models (user_assets/neon_vehicles/scenes/%s%s.glb)" % [strPart, STR_ID, strPart])
 		return null
 	mshOut.surface_set_material(0, matCar)
 	return mshOut

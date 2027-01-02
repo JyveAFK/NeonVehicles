@@ -24,5 +24,6 @@ mono_crash.*.json
 # Uncomment if your project does not version PCK files as runtime dependencies.
 # *.pck
 
-# Your own models for ModelOverride: never on GitHub.
+# Your own models, pictures and sounds for ModelOverride: never on GitHub. user_models is where they were before 2027.
+/user_assets/
 /user_models/

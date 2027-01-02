@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="AssetPack" format=3]
+
+[ext_resource type="Script" path="res://addons/model_override/asset_pack.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+strFolder = "neon_vehicles"
+strName = "Neon Vehicles"
+arrModels = Array[String](["player/", "traffic/", "kit/"])

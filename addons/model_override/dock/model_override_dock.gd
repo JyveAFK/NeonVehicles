@@ -81,7 +81,7 @@ func _build() -> void:
 
 	_chkOtherFolder = CheckBox.new()
 	_chkOtherFolder.text = "Look in another folder"
-	_chkOtherFolder.tooltip_text = "Instead of res://user_models. Outside the project, .glb / .gltf load at run time and .obj can't be used."
+	_chkOtherFolder.tooltip_text = "Instead of res://user_assets. Outside the project, .glb / .gltf load at run time and .obj can't be used."
 	_chkOtherFolder.toggled.connect(_on_folder_changed.unbind(1))
 	vbxMain.add_child(_chkOtherFolder)
 
@@ -98,13 +98,13 @@ func _build() -> void:
 	_lblFolder = Label.new()
 	_lblFolder.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbxMain.add_child(_lblFolder)
-	_btnGitignore = _make_button("Add user_models/ to .gitignore", "So your models never go to GitHub.", _on_add_gitignore)
+	_btnGitignore = _make_button("Add user_assets/ to .gitignore", "So your models never go to GitHub.", _on_add_gitignore)
 	vbxMain.add_child(_btnGitignore)
 
 	var hbxTools := HBoxContainer.new()
 	vbxMain.add_child(hbxTools)
 	hbxTools.add_child(_make_button("Rescan", "Look for placeholders and models again.", _on_rescan))
-	hbxTools.add_child(_make_button("Make folders", "Make the models folder with meshes, scenes and materials.", _on_make_folders))
+	hbxTools.add_child(_make_button("Make folders", "Make the folder with one for each pack, and materials, meshes, scenes, images and audio in each.", _on_make_folders))
 	hbxTools.add_child(_make_button("Open folder", "Show the models folder in your file manager.", _on_open_folder))
 
 	# The list of ids.
@@ -295,6 +295,10 @@ func _fill_tree() -> void:
 		if not _dicUses.has(strId):
 			_dicUses[strId] = [] as Array[String]
 		(_dicUses[strId] as Array[String]).append("registered: " + str(dicRegistered[strId]))
+	var dicCharacters: Dictionary[String, Dictionary] = CharacterList.read()
+	for strId: String in dicCharacters:
+		if not _dicUses.has(strId):
+			_dicUses[strId] = ["character: %s (see tools/characters/characters.tscn)" % dicCharacters[strId]["name"]] as Array[String]
 	var arrIds: Array[String] = []
 	for strId: String in _dicUses:
 		arrIds.append(strId)
@@ -382,19 +386,19 @@ static func is_gitignored() -> bool:
 		return false
 	for strLine: String in FileAccess.get_file_as_string("res://.gitignore").split("\n"):
 		var strClean := strLine.strip_edges().trim_prefix("/").trim_suffix("/")
-		if strClean == "user_models" or strClean == "user_models/*" or strClean == "user_models/**":
+		if strClean == "user_assets" or strClean == "user_assets/*" or strClean == "user_assets/**":
 			return true
 	return false
 
 
-## Adds user_models/ to res://.gitignore (makes the file if there is none).
+## Adds user_assets/ to res://.gitignore (makes the file if there is none).
 static func add_to_gitignore() -> void:
 	var strText := ""
 	if FileAccess.file_exists("res://.gitignore"):
 		strText = FileAccess.get_file_as_string("res://.gitignore")
 	if strText != "" and not strText.ends_with("\n"):
 		strText += "\n"
-	strText += "\n# Your own models for ModelOverride: never on GitHub.\n/user_models/\n"
+	strText += "\n# Your own models, pictures and sounds for ModelOverride: never on GitHub.\n/user_assets/\n"
 	var filOut := FileAccess.open("res://.gitignore", FileAccess.WRITE)
 	if filOut != null:
 		filOut.store_string(strText)
@@ -481,7 +485,7 @@ func _commit() -> void:
 		return
 	var intErr := ModelOverride.set_entry(_strSelectedId, dicEntry)
 	if intErr != OK:
-		push_warning("ModelOverride: couldn't save %s (error %d)." % [ModelOverride.get_map_path(), intErr])
+		push_warning("ModelOverride: couldn't save %s (error %d)." % [ModelOverride.get_map_path(ModelOverride.pack_of(_strSelectedId)), intErr])
 
 
 func _on_clear_entry() -> void:
@@ -509,11 +513,12 @@ func _on_register() -> void:
 
 
 func _pick_into(lneTarget: LineEdit, strFilters: String) -> void:
-	var strFolder := ModelOverride.get_folder()
+	var strPack: String = ModelOverride.pack_of(_strSelectedId)
+	var strFolder: String = ModelOverride.pack_folder(strPack)
 	var intAccess := EditorFileDialog.ACCESS_RESOURCES if ModelOverride.is_folder_in_project() else EditorFileDialog.ACCESS_FILESYSTEM
 	_open_file_dialog(EditorFileDialog.FILE_MODE_OPEN_FILE, intAccess, strFolder, strFilters,
 			func(strPath: String) -> void:
-				lneTarget.text = ModelOverride.relative_path(strPath)
+				lneTarget.text = ModelOverride.relative_path(strPath, strPack)
 				_commit())
 
 

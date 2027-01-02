@@ -10,32 +10,36 @@ extends RefCounted
 ## - res://model_placeholders.cfg (in the game repo, committed): the ids the game uses and the
 ##   placeholder scene for each. Only needed for ids made from code with instantiate();
 ##   ModelSlot nodes in scenes are their own placeholders.
-## - <models folder>/model_map.cfg (yours, never committed): which of your files goes with
+## - <your folder>/<pack>/model_map.cfg (yours, never committed): which of your files goes with
 ##   which id, plus extras (particles, animation, material, scale, offset, rotation). Paths
-##   in it are relative to the models folder, so the folder can move.
+##   in it are relative to the pack's folder, so that can be copied to another project.
 ## - user://model_override.cfg (this machine only): "use my models" on or off, and whether to
-##   look in another folder instead of res://user_models.
+##   look in another folder instead of res://user_assets.
+##
+## Your folder has one folder for each pack: the game, and each part it is made of (AssetPack),
+## with materials, meshes, scenes, images and audio in it. An id is looked for in all packs, the
+## game's own first. New things go to the pack the id belongs to (pack_of()).
 ##
 ## With no map entry, a model is still found by name: scenes/<id>.tscn (.scn, .glb, .gltf)
-## or meshes/<id>.res (.tres, .obj, a Mesh) in the models folder. So dropping
-## user_models/scenes/train/engine.glb in is enough to replace "train/engine".
+## or meshes/<id>.res (.tres, .obj, .glb, .gltf) in a pack. So dropping
+## user_assets/<pack>/scenes/train/engine.glb in is enough to replace "train/engine".
 ##
 ## Drop it in: copy addons/model_override into the project. Nothing else is needed at run
 ## time (static class, no autoload). Enable the plugin (Project Settings > Plugins) for the
-## Models dock, which also makes user_models/ and adds it to .gitignore.
+## Models dock, which also makes user_assets/ and adds it to .gitignore.
 ##
 ## Use it: put a ModelSlot node over the placeholder meshes in a scene, or from code:
 ## `var nodEngine: Node3D = ModelOverride.instantiate("train/engine")`.
 
 ## This machine's settings (not in the repo).
 const STR_SETTINGS_PATH := "user://model_override.cfg"
-const STR_DEFAULT_FOLDER := "res://user_models"
+const STR_DEFAULT_FOLDER := "res://user_assets"
 const STR_MAP_FILE := "model_map.cfg"
 const STR_PLACEHOLDERS_PATH := "res://model_placeholders.cfg"
 const STR_PLACEHOLDER_SECTION := "placeholders"
-const ARR_SUBFOLDERS: Array[String] = ["meshes", "scenes", "materials"]
+const ARR_SUBFOLDERS: Array[String] = ["materials", "meshes", "scenes", "images", "audio"]
 const ARR_SCENE_EXTENSIONS: Array[String] = ["tscn", "scn", "glb", "gltf"]
-const ARR_MESH_EXTENSIONS: Array[String] = ["res", "tres", "obj", "mesh"]
+const ARR_MESH_EXTENSIONS: Array[String] = ["res", "tres", "obj", "mesh", "glb", "gltf"]
 ## Keys a map entry can hold, with their defaults.
 const DIC_ENTRY_DEFAULTS: Dictionary = {
 	"enabled": true,
@@ -54,13 +58,16 @@ static var _bolLoaded: bool = false
 static var _bolEnabled: bool = true
 static var _bolUseOtherFolder: bool = false
 static var _strOtherFolder: String = ""
-static var _cfgMap: ConfigFile = null
+## pack -> its map.
+static var _dicMaps: Dictionary[String, ConfigFile] = {}
+static var _arrPacks: Array[String] = []
 ## id -> PackedScene or Mesh, loaded once.
 static var _dicCache: Dictionary = {}
 ## Only while the game runs (in the editor files come and go): ids none of your models match,
 ## the placeholder paths, and the placeholder scenes. So a model is looked for on disk once,
 ## not each time one is made. read_again() forgets them.
 static var _dicNoModel: Dictionary = {}
+static var _dicPaths: Dictionary[String, String] = {}
 static var _dicPlaceholderPaths: Dictionary = {}
 static var _dicPlaceholderScenes: Dictionary = {}
 ## Warnings already printed, so a missing model warns once, not once per instance.
@@ -82,7 +89,7 @@ static func set_enabled(bolEnabled: bool) -> void:
 	_save_settings()
 
 
-## Looking in another folder instead of res://user_models?
+## Looking in another folder instead of res://user_assets?
 static func is_using_other_folder() -> bool:
 	_ensure_loaded()
 	return _bolUseOtherFolder
@@ -100,7 +107,7 @@ static func set_other_folder(bolUse: bool, strFolder: String) -> void:
 	_save_settings()
 
 
-## The models folder in use (res://user_models unless another folder is ticked and set).
+## The models folder in use (res://user_assets unless another folder is ticked and set).
 static func get_folder() -> String:
 	_ensure_loaded()
 	if _bolUseOtherFolder and _strOtherFolder != "":
@@ -114,13 +121,54 @@ static func is_folder_in_project() -> bool:
 	return get_folder().begins_with("res://")
 
 
-## Makes the models folder and its meshes, scenes and materials subfolders.
+## Your packs by folder name: the game's own first, then the parts it is made of, then any other folder there is. "" stands for the folder itself, when that
+## has scenes or meshes right in it (another folder, set in the dock, can be like that).
+static func get_packs() -> Array[String]:
+	_ensure_loaded()
+	if not _arrPacks.is_empty():
+		return _arrPacks.duplicate()
+	var arrOut: Array[String] = [AssetPack.own_folder()]
+	for resPack: AssetPack in AssetPack.all():
+		if not resPack.strFolder in arrOut:
+			arrOut.append(resPack.strFolder)
+	if DirAccess.dir_exists_absolute(get_folder()):
+		for strDir: String in DirAccess.get_directories_at(get_folder()):
+			if strDir in ARR_SUBFOLDERS:
+				if not "" in arrOut:
+					arrOut.append("")
+			elif not strDir.begins_with(".") and not strDir in arrOut:
+				arrOut.append(strDir)
+	_arrPacks = arrOut
+	return arrOut.duplicate()
+
+
+static func pack_folder(strPack: String) -> String:
+	return get_folder().path_join(strPack) if strPack != "" else get_folder()
+
+
+## The pack an id is in: where you have something for it already, or else the one whose ids start like it (AssetPack.arrModels), or else the game's own.
+static func pack_of(strId: String) -> String:
+	var strMapped: String = _mapped_in(strId)
+	if strMapped != NOWHERE:
+		return strMapped
+	var strFound: String = _find_by_name(strId)
+	for strPack: String in get_packs():
+		if strFound != "" and strPack != "" and strFound.begins_with(pack_folder(strPack) + "/"):
+			return strPack
+	return "" if strFound != "" else AssetPack.folder_for_model(strId)
+
+
+## Makes your folder, with the packs this project knows and the folders in each.
 static func make_folders() -> Error:
-	var strFolder := get_folder()
-	for strSub: String in ARR_SUBFOLDERS:
-		var intErr := DirAccess.make_dir_recursive_absolute(strFolder.path_join(strSub))
-		if intErr != OK:
-			return intErr
+	_arrPacks = []
+	var arrNames: Array[String] = [AssetPack.own_folder()]
+	for resPack: AssetPack in AssetPack.all():
+		arrNames.append(resPack.strFolder)
+	for strPack: String in arrNames:
+		for strSub: String in ARR_SUBFOLDERS:
+			var intErr: Error = DirAccess.make_dir_recursive_absolute(pack_folder(strPack).path_join(strSub))
+			if intErr != OK:
+				return intErr
 	return OK
 
 
@@ -129,7 +177,6 @@ static func make_folders() -> Error:
 ## own, and ModelOverride.reload() runs that one, which loses the settings and every listener.
 static func read_again() -> void:
 	_bolLoaded = false
-	_cfgMap = null
 	_forget_models()
 	_ensure_loaded()
 	notifier().changed.emit()
@@ -179,28 +226,51 @@ static func unregister_placeholder(strId: String) -> Error:
 
 # ------------------------------------------------------------------ the map (your folder)
 
+## What _mapped_in() gives when no map has the id ("" is a pack too).
+const NOWHERE: String = "?"
+
+
 ## The map entry for an id, with every key filled in (defaults for anything not set).
 static func get_entry(strId: String) -> Dictionary:
-	_ensure_loaded()
 	var dicEntry: Dictionary = DIC_ENTRY_DEFAULTS.duplicate()
-	if _cfgMap.has_section(strId):
-		for strKey: String in _cfgMap.get_section_keys(strId):
-			dicEntry[strKey] = _cfgMap.get_value(strId, strKey)
+	var strPack: String = _mapped_in(strId)
+	if strPack != NOWHERE:
+		for strKey: String in _dicMaps[strPack].get_section_keys(strId):
+			dicEntry[strKey] = _dicMaps[strPack].get_value(strId, strKey)
 	return dicEntry
 
 
-## Is there an entry for this id in the map?
+## Is there an entry for this id in a map?
 static func has_entry(strId: String) -> bool:
-	_ensure_loaded()
-	return _cfgMap.has_section(strId)
+	return _mapped_in(strId) != NOWHERE
 
 
-## Every id in the map (some may no longer be used by the game).
+## Every id in the maps (some may no longer be used by the game).
 static func get_mapped_ids() -> Array[String]:
 	_ensure_loaded()
 	var arrOut: Array[String] = []
-	for strId: String in _cfgMap.get_sections():
-		arrOut.append(strId)
+	for strPack: String in _dicMaps:
+		for strId: String in _dicMaps[strPack].get_sections():
+			if not strId in arrOut:
+				arrOut.append(strId)
+	return arrOut
+
+
+## Every id you have a file or an entry for that starts with this, such as "kit/".
+static func get_own_ids(strStart: String) -> Array[String]:
+	var arrOut: Array[String] = []
+	for strId: String in get_mapped_ids():
+		if strId.begins_with(strStart):
+			arrOut.append(strId)
+	for strPack: String in get_packs():
+		for strSub: String in ["scenes", "meshes"]:
+			var strIn: String = pack_folder(strPack).path_join(strSub).path_join(strStart.get_base_dir())
+			if not DirAccess.dir_exists_absolute(strIn):
+				continue
+			for strFile: String in DirAccess.get_files_at(strIn):
+				var strId: String = strStart.get_base_dir().path_join(strFile.trim_suffix(".import").trim_suffix(".remap").get_basename())
+				if strId.begins_with(strStart) and not strId in arrOut and has_override(strId):
+					arrOut.append(strId)
 	return arrOut
 
 
@@ -208,49 +278,50 @@ static func get_mapped_ids() -> Array[String]:
 ## file stays short and readable.
 static func set_entry(strId: String, dicEntry: Dictionary) -> Error:
 	_ensure_loaded()
-	if _cfgMap.has_section(strId):
-		_cfgMap.erase_section(strId)
+	var strPack: String = pack_of(strId)
+	var cfgMap: ConfigFile = _dicMaps.get_or_add(strPack, ConfigFile.new())
+	if cfgMap.has_section(strId):
+		cfgMap.erase_section(strId)
 	for strKey: String in DIC_ENTRY_DEFAULTS:
 		var varValue: Variant = dicEntry.get(strKey, DIC_ENTRY_DEFAULTS[strKey])
 		if varValue != DIC_ENTRY_DEFAULTS[strKey]:
-			_cfgMap.set_value(strId, strKey, varValue)
-	if not _cfgMap.has_section(strId):
+			cfgMap.set_value(strId, strKey, varValue)
+	if not cfgMap.has_section(strId):
 		# Keep an empty entry so the id is still listed as "known" in the file.
-		_cfgMap.set_value(strId, "scene", "")
-	return _save_map_and_refresh(strId)
+		cfgMap.set_value(strId, "scene", "")
+	return _save_map_and_refresh(strId, strPack)
 
 
 static func remove_entry(strId: String) -> Error:
-	_ensure_loaded()
-	if _cfgMap.has_section(strId):
-		_cfgMap.erase_section(strId)
-	return _save_map_and_refresh(strId)
+	var strPack: String = _mapped_in(strId)
+	if strPack == NOWHERE:
+		return OK
+	_dicMaps[strPack].erase_section(strId)
+	return _save_map_and_refresh(strId, strPack)
 
 
-## Full path of the map file in the models folder.
-static func get_map_path() -> String:
-	return get_folder().path_join(STR_MAP_FILE)
+## Full path of a pack's map file.
+static func get_map_path(strPack: String) -> String:
+	return pack_folder(strPack).path_join(STR_MAP_FILE)
 
 
-## Turns a path in the map (relative to the models folder) into a full one.
-static func resolve_path(strPath: String) -> String:
+## Turns a path in a pack's map (relative to the pack) into a full one.
+static func resolve_path(strPath: String, strPack: String) -> String:
 	if strPath == "" or strPath.begins_with("res://") or strPath.begins_with("user://") \
 			or strPath.is_absolute_path():
 		return strPath
-	return get_folder().path_join(strPath)
+	return pack_folder(strPack).path_join(strPath)
 
 
-## Turns a full path into one relative to the models folder when it is inside it.
-static func relative_path(strPath: String) -> String:
-	var strFolder := get_folder().trim_suffix("/") + "/"
-	var strFull := strPath
+## Turns a full path into one relative to a pack when it is inside it.
+static func relative_path(strPath: String, strPack: String) -> String:
+	var strFolder: String = pack_folder(strPack).trim_suffix("/") + "/"
+	var strFull: String = strPath
 	if not strFolder.begins_with("res://") and strPath.begins_with("res://"):
 		strFull = ProjectSettings.globalize_path(strPath)
 	elif strFolder.begins_with("res://") and not strPath.begins_with("res://"):
 		strFull = ProjectSettings.localize_path(strPath)
-	if strFull.begins_with(strFolder):
-		return strFull.substr(strFolder.length())
-	return strPath
+	return strFull.substr(strFolder.length()) if strFull.begins_with(strFolder) else strPath
 
 
 # ------------------------------------------------------------------ finding models
@@ -259,12 +330,18 @@ static func relative_path(strPath: String) -> String:
 ## the file exists, else a file named after the id. Doesn't load it.
 static func find_override_path(strId: String) -> String:
 	_ensure_loaded()
-	var dicEntry := get_entry(strId)
-	var strMapped := str(dicEntry["scene"])
+	if _dicPaths.has(strId):
+		return _dicPaths[strId]
+	var strOut: String = ""
+	var strMapped := str(get_entry(strId)["scene"])
 	if strMapped != "":
-		var strFull := resolve_path(strMapped)
-		return strFull if _file_exists(strFull) else ""
-	return _find_by_name(strId)
+		var strFull := resolve_path(strMapped, _mapped_in(strId))
+		strOut = strFull if _file_exists(strFull) else ""
+	else:
+		strOut = _find_by_name(strId)
+	if not Engine.is_editor_hint():
+		_dicPaths[strId] = strOut
+	return strOut
 
 
 ## Describes what an id will use, for the dock: "off", "placeholder", "missing: <path>",
@@ -276,12 +353,12 @@ static func describe(strId: String) -> String:
 	if not bool(dicEntry["enabled"]):
 		return "off"
 	if strMapped != "":
-		if _file_exists(resolve_path(strMapped)):
+		if _file_exists(resolve_path(strMapped, _mapped_in(strId))):
 			return "mapped: " + strMapped
 		return "missing: " + strMapped
 	var strFound := _find_by_name(strId)
 	if strFound != "":
-		return "by name: " + relative_path(strFound)
+		return "by name: " + strFound.trim_prefix(get_folder() + "/")
 	return "placeholder"
 
 
@@ -319,7 +396,7 @@ static func instantiate_override(strId: String) -> Node3D:
 		nodMesh.mesh = varTemplate as Mesh
 		nodModel = nodMesh
 	nodModel.set_meta("model_override_id", strId)
-	apply_extras(nodModel, dicEntry)
+	apply_extras(nodModel, dicEntry, pack_of(strId))
 	return nodModel
 
 
@@ -348,8 +425,9 @@ static func instantiate(strId: String) -> Node3D:
 
 
 ## Applies a map entry's extras to a model: scale, offset and rotation, a material on every
-## mesh, an animation to play, and a particle scene placed at a marker (or the root).
-static func apply_extras(nodModel: Node3D, dicEntry: Dictionary) -> void:
+## mesh, an animation to play, and a particle scene placed at a marker (or the root). Paths in it are
+## relative to strPack.
+static func apply_extras(nodModel: Node3D, dicEntry: Dictionary, strPack: String = "") -> void:
 	var vc3Scale: Vector3 = dicEntry.get("scale", Vector3.ONE)
 	var vc3Offset: Vector3 = dicEntry.get("offset", Vector3.ZERO)
 	var vc3Rotation: Vector3 = dicEntry.get("rotation", Vector3.ZERO)
@@ -359,7 +437,7 @@ static func apply_extras(nodModel: Node3D, dicEntry: Dictionary) -> void:
 
 	var strMaterial := str(dicEntry.get("material", ""))
 	if strMaterial != "":
-		var matOverride := _load_resource(resolve_path(strMaterial)) as Material
+		var matOverride := _load_resource(resolve_path(strMaterial, strPack)) as Material
 		if matOverride == null:
 			_warn_once("mat:" + strMaterial, "ModelOverride: material %s didn't load, keeping the model's own." % strMaterial)
 		else:
@@ -387,7 +465,7 @@ static func apply_extras(nodModel: Node3D, dicEntry: Dictionary) -> void:
 
 	var strParticles := str(dicEntry.get("particles", ""))
 	if strParticles != "":
-		var scnParticles := _load_resource(resolve_path(strParticles)) as PackedScene
+		var scnParticles := _load_resource(resolve_path(strParticles, strPack)) as PackedScene
 		if scnParticles == null:
 			_warn_once("fx:" + strParticles, "ModelOverride: particle scene %s didn't load." % strParticles)
 		else:
@@ -409,6 +487,8 @@ static func apply_extras(nodModel: Node3D, dicEntry: Dictionary) -> void:
 static func _forget_models() -> void:
 	_dicCache.clear()
 	_dicNoModel.clear()
+	_dicPaths.clear()
+	_arrPacks = []
 	_dicWarned.clear()
 	_forget_placeholders()
 
@@ -427,13 +507,26 @@ static func _ensure_loaded() -> void:
 		_bolEnabled = bool(cfgSettings.get_value("models", "enabled", true))
 		_bolUseOtherFolder = bool(cfgSettings.get_value("models", "use_other_folder", false))
 		_strOtherFolder = str(cfgSettings.get_value("models", "other_folder", ""))
-	_cfgMap = ConfigFile.new()
-	var strMap := get_map_path()
-	if _file_exists(strMap):
-		var intErr := _cfgMap.load(strMap)
-		if intErr != OK:
+	_dicMaps = {}
+	for strPack: String in get_packs():
+		var strMap: String = get_map_path(strPack)
+		if not _file_exists(strMap):
+			continue
+		var cfgMap: ConfigFile = ConfigFile.new()
+		var intErr: Error = cfgMap.load(strMap)
+		if intErr == OK:
+			_dicMaps[strPack] = cfgMap
+		else:
 			push_warning("ModelOverride: couldn't read %s (error %d), using placeholders." % [strMap, intErr])
-			_cfgMap = ConfigFile.new()
+
+
+## The pack whose map has this id, or NOWHERE.
+static func _mapped_in(strId: String) -> String:
+	_ensure_loaded()
+	for strPack: String in get_packs():
+		if _dicMaps.has(strPack) and _dicMaps[strPack].has_section(strId):
+			return strPack
+	return NOWHERE
 
 
 static func _save_settings() -> void:
@@ -442,34 +535,35 @@ static func _save_settings() -> void:
 	cfgSettings.set_value("models", "use_other_folder", _bolUseOtherFolder)
 	cfgSettings.set_value("models", "other_folder", _strOtherFolder)
 	cfgSettings.save(STR_SETTINGS_PATH)
-	# The folder may have changed: read its map, forget models from the old one.
-	_cfgMap = null
+	# The folder may have changed: read its maps, forget models from the old one.
 	_bolLoaded = false
 	_forget_models()
 	_ensure_loaded()
 	notifier().changed.emit()
 
 
-static func _save_map_and_refresh(strId: String) -> Error:
-	DirAccess.make_dir_recursive_absolute(get_folder())
-	var intErr := _cfgMap.save(get_map_path())
+static func _save_map_and_refresh(strId: String, strPack: String) -> Error:
+	DirAccess.make_dir_recursive_absolute(pack_folder(strPack))
+	var intErr: Error = _dicMaps[strPack].save(get_map_path(strPack))
 	_dicCache.erase(strId)
 	_dicNoModel.clear()
+	_dicPaths.clear()
 	_dicWarned.clear()
 	notifier().changed.emit()
 	return intErr
 
 
 static func _find_by_name(strId: String) -> String:
-	var strFolder := get_folder()
-	for strExt: String in ARR_SCENE_EXTENSIONS:
-		var strPath := strFolder.path_join("scenes").path_join(strId + "." + strExt)
-		if _file_exists(strPath):
-			return strPath
-	for strExt: String in ARR_MESH_EXTENSIONS:
-		var strPath := strFolder.path_join("meshes").path_join(strId + "." + strExt)
-		if _file_exists(strPath):
-			return strPath
+	for strPack: String in get_packs():
+		var strFolder: String = pack_folder(strPack)
+		for strExt: String in ARR_SCENE_EXTENSIONS:
+			var strPath := strFolder.path_join("scenes").path_join(strId + "." + strExt)
+			if _file_exists(strPath):
+				return strPath
+		for strExt: String in ARR_MESH_EXTENSIONS:
+			var strPath := strFolder.path_join("meshes").path_join(strId + "." + strExt)
+			if _file_exists(strPath):
+				return strPath
 	return ""
 
 
@@ -501,7 +595,7 @@ static func _load_template(strId: String, dicEntry: Dictionary) -> Variant:
 	if strPath == "":
 		var strMapped := str(dicEntry["scene"])
 		if strMapped != "":
-			_warn_once(strId, "ModelOverride: %s is mapped to %s, which isn't there. Using the placeholder." % [strId, resolve_path(strMapped)])
+			_warn_once(strId, "ModelOverride: %s is mapped to %s, which isn't there. Using the placeholder." % [strId, resolve_path(strMapped, _mapped_in(strId))])
 		return null
 	var varTemplate: Variant = null
 	var strExt := strPath.get_extension().to_lower()

@@ -31,7 +31,7 @@ const INT_ANY_STRIPES: int = -1
 
 ## What it is called: "wedge".
 @export var strName: String = ""
-## One of the kit's bodies (KitBodies, KitCraft, KitFlyer), or the name of one of your own in user_models/scenes/kit/, "body_" left off.
+## One of the kit's bodies (KitBodies, KitCraft, KitFlyer), or the name of one of your own in user_assets/neon_vehicles/scenes/kit/, "body_" left off.
 @export_custom(PROPERTY_HINT_ENUM_SUGGESTION, STR_BODIES) var strBody: String = "two_door"
 ## Raises the body over its wheels, metres.
 @export var fltLift: float = 0.0

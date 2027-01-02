@@ -7,7 +7,7 @@
   Which vehicles a game uses, their prices, unlocks and liveries belong to that game.
 - Vehicle designs are kept together here (Jyve, 2027-01-02), boats and flying craft for the background too. The exception is the ferries, which are in BubbleCity because their decks and ramps have to fit its docks. In any doubt
   about where a vehicle belongs, ask Jyve.
-- `neon_shared/` and `addons/model_override/`: fixed copies from their own repositories (`parts.cfg`). Never change them here. Make the change there, then bring it in with
+- `neon_shared/`, `addons/model_override/` and `tools/`: fixed copies from their own repositories (`parts.cfg`). Never change them here. Make the change there, then bring it in with
   `godot --headless --path . -s neon_shared/tools/parts.gd -- --update=<folder>`. Before opening a PR, run the same without the part after `--`: it must end in "ALL GOOD".
 - Code style: datatype prefixes (flt, int, bol, vc3...) plus explicit types, e.g. `var intHealth: int = 100`; never `:=`.
 - No shadowed names (Jyve): a parameter or local variable never has the same name as a class member, a function or anything else that sets off Godot's `SHADOWED_*` warnings.

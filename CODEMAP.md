@@ -14,7 +14,7 @@ The rules are in [CLAUDE.md](CLAUDE.md), the design in [neon_vehicles/docs/DESIG
 | Folder | What | Change it |
 | --- | --- | --- |
 | `neon_vehicles/` | everything of the vehicles | here |
-| `neon_shared/`, `addons/model_override/` | fixed copies ([code map](neon_shared/CODEMAP.md)); `parts.cfg` says which version | in [NeonShared](https://github.com/JyveAFK/NeonShared) |
+| `neon_shared/`, `addons/model_override/`, `tools/` | fixed copies ([code map](neon_shared/CODEMAP.md)); `parts.cfg` says which version | in [NeonShared](https://github.com/JyveAFK/NeonShared) |
 | `own_vehicles/` | what you save in the vehicle editor; made the first time you save | here |
 
 ## Where to start for common jobs

@@ -49,7 +49,8 @@ Vehicles made in the editor are saved in `own_vehicles/`, at the top of the proj
 - `own_models.gd`: gives the person, the vehicles (`player`), the traffic (`traffic`) and the kit's parts (`mesh`) your model if there is one, else the placeholder. Their ids; turning parts, a borrowed rider and headlight. Extends `OwnMeshes` (`neon_shared/own_meshes.gd`), which joins a model into one mesh (`mesh`), with paint, stripes and lights by material name.
 - `traffic_models.gd` (`TrafficModels`): every kind of vehicle there can be in traffic (`Kind`, and the kit's and your own recipes after those): its mesh (`make`), size, weight, era, where it drives and how common it is. The game's traffic picks from it.
 - `vehicle_paint.gd` (`VehiclePaint`, + `vehicle_paint.tres`): the paint of your own models that are on the shared texture sheet.
-- `addons/model_override/`: Jyve's ModelOverride, an untouched copy (own repo). How to use it here: [neon_shared/docs/OWN_MODELS.md](../neon_shared/docs/OWN_MODELS.md).
+- `neon_vehicles/asset_pack.tres` (`AssetPack`): which of your own files are the vehicles' (`user_assets/neon_vehicles/`).
+- `addons/model_override/`, `tools/`: Jyve's ModelOverride, an untouched copy (own repo). How to use it here: [neon_shared/docs/OWN_MODELS.md](../neon_shared/docs/OWN_MODELS.md).
 
 ## Checks
 

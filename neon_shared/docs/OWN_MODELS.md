@@ -1,15 +1,22 @@
 # Your own models
 
 Your character, the nine vehicles, the seventeen kinds of traffic, the parts of the vehicle kit and the 45 kinds of things on the streets can each be swapped for a model of yours with
-[ModelOverride](https://github.com/JyveAFK/ModelOverride) (`addons/model_override/`). Your models live in `user_models/`, which git
+[ModelOverride](https://github.com/JyveAFK/ModelOverride) (`addons/model_override/`). Your files live in `user_assets/`, which git
 ignores, so they never go to GitHub. Anything you haven't swapped stays a placeholder.
+
+Each part has a folder of its own in there, so it can be copied to another project that has the same part: `user_assets/neon_vehicles/` for the vehicles,
+`user_assets/bubble_city/` for the city, and one for the game. In each are `materials`, `meshes`, `scenes`, `images` and `audio`. Files that are still in `user_models/`,
+where they were before 2027, are copied over the first time the editor opens; the old folder stays as it was, and can be deleted once all is well.
+
+Two tools are scenes to open and run (F6): `tools/characters/characters.tscn` for people, and `tools/audio/audio.tscn` for sound effects of your own. How they work:
+[ModelOverride's README](https://github.com/JyveAFK/ModelOverride#readme). The whole `tools/` folder can be deleted for a release.
 
 ## Swapping one
 
 1. In the editor, open the **Models** dock. Its tab is beside the Inspector, Signals and Groups; if you can't see it, press the small arrow at
    the end of those tabs. It lists the ids below.
 2. Pick an id, then your `.glb`, `.tscn` or mesh next to **Model**. Or skip the dock: a file named after its id, such as
-   `user_models/scenes/player/car.glb`, is found by itself.
+   `user_assets/neon_vehicles/scenes/player/car.glb`, is found by itself.
 3. Open `game/showroom/model_showroom.tscn` and press **F6**. Left and Right go through them all as the game will show them, with
    their size beside the placeholder's.
 4. Drive it in `neon_vehicles/player/test/vehicle_test.tscn` (F6), or start the game.
@@ -149,9 +156,9 @@ turned or stretched if you want. To make a new kind of car: duplicate a recipe, 
 `bubble_city/traffic/traffic_settings.tres` and add it to **More Vehicles**. Its **Era** and **Where** say which choice of the option "Road vehicles" it goes
 with, and whether it keeps to highways, to the roads outside the city, or never comes out by itself.
 
-**Swap a part**: pick its id in the Models dock, or name your file after it: `user_models/scenes/kit/wheel_road.glb`.
+**Swap a part**: pick its id in the Models dock, or name your file after it: `user_assets/neon_vehicles/scenes/kit/wheel_road.glb`.
 
-**Add a part**: save it as `user_models/scenes/kit/my_turbine.glb` and type `my_turbine` in a fitting's Part. A wheel goes in the recipe's Wheel. A body
+**Add a part**: save it as `user_assets/neon_vehicles/scenes/kit/my_turbine.glb` and type `my_turbine` in a fitting's Part. A wheel goes in the recipe's Wheel. A body
 is saved as `body_my_truck.glb`, and is `my_truck` in the recipe.
 
 Make every part for the **right-hand** side, facing **-Z** (so its outer side is **+X**). The left one is made by mirroring it. Metres, at these sizes:
@@ -337,9 +344,9 @@ but none of its signs or details.
 
 | Folder | Files |
 | --- | --- |
-| `user_models/shared_sheet/` | the colour map, and the glow (emissive) map |
-| `user_models/shared_sheet/mine/` | your own metallic and roughness maps |
-| `user_models/shared_sheet/clean/` | the clean metallic, roughness and normal maps |
+| `user_assets/bubble_city/images/shared_sheet/` | the colour map, and the glow (emissive) map |
+| `user_assets/bubble_city/images/shared_sheet/mine/` | your own metallic and roughness maps |
+| `user_assets/bubble_city/images/shared_sheet/clean/` | the clean metallic, roughness and normal maps |
 
 - The names don't matter as long as each has one of these words in it: `colour`, `color`, `albedo` or `diffuse`; `emissive` or `glow`; `metallic`; `roughness`; `normal`.
 - Any size will do, and they needn't match. 4096 loads faster than 8K or 16K and looks the same, as 4096 is the most that is used.
@@ -371,9 +378,9 @@ which ones walls, roofs, trim, metal and struts get, where the glass is, and whi
 
 ## Exporting the game
 
-`user_models/` is in a normal export. To keep your models out of a build, add `user_models/*` to **Filters to exclude files/folders
+`user_assets/` is in a normal export. To keep your files out of a build, add `user_assets/*` to **Filters to exclude files/folders
 from project** in the export preset (Resources).
 
 ## Updating ModelOverride
 
-`addons/model_override/` is an untouched copy, in its own code style. Replace the folder with the new one; make any change in its own repo.
+`addons/model_override/` and `tools/` are an untouched copy. Replace both folders with the new ones; make any change in its own repo.

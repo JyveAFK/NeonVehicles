@@ -96,5 +96,5 @@ number. "As it comes" leaves it alone. A stripe pattern can be fixed too, or lef
 
 ## Your own parts
 
-Files in `user_models/scenes/kit/` show up by themselves the next time the editor runs, sorted by how their names start: `body_`, `wheel_`, `engine_`,
+Files in `user_assets/neon_vehicles/scenes/kit/` show up by themselves the next time the editor runs, sorted by how their names start: `body_`, `wheel_`, `engine_`,
 `lamp_`, `rack_`, `wing_`, `bumper_`, `seat_`, `fan_`, `thruster_`, `arm_`, `tailfin_` and so on. How to make them: [OWN_MODELS.md](../../neon_shared/docs/OWN_MODELS.md).

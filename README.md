@@ -15,7 +15,7 @@ Open the project in Godot.
 ## What is where
 
 - `neon_vehicles/`: everything. What each file does: [neon_vehicles/CODEMAP.md](neon_vehicles/CODEMAP.md).
-- `neon_shared/`, `addons/model_override/`: a fixed copy of [NeonShared](https://github.com/JyveAFK/NeonShared). Change it there, not here.
+- `neon_shared/`, `addons/model_override/`, `tools/`: a fixed copy of [NeonShared](https://github.com/JyveAFK/NeonShared). Change it there, not here.
 - `own_vehicles/`: what you save in the editor. It belongs to the project you save it in.
 
 ## Using it in a game
