@@ -200,3 +200,8 @@ Jyve's 20 pictures, without real names or logos. How to use it: [VEHICLE_EDITOR.
 
 Jyve's go 2027-01-02. Six designs to look at, not to ride, in the traffic's material with their lights always on: a fishing boat, a cabin boat, a sailing boat, a tug with a barge, a container ship (96 m) and a
 passenger ship (84 m). They go 3.5 to 7 m/s. Where they sail is up to the city or game that uses them.
+
+## The air shuttle (as built)
+
+Jyve's go 2027-01-02. An open deck 18 m long on four ducted fans, the same at both ends, with a high rail and a bench along each side, hoops overhead, and a gate 3.5 m wide with a ramp
+at each end. It carries people on foot and bikes, as a ferry does. Where it flies is up to the city or game that uses it.
