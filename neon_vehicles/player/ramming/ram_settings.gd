@@ -9,7 +9,7 @@ const STR_PATH: String = "res://neon_vehicles/player/ramming/ram_settings.tres"
 ## Meeting this fast is the hardest hit there is, metres a second. Below it the harm is less in step, down to none at fltLeast.
 @export_range(5.0, 60.0, 0.5) var fltHardest: float = 28.0
 ## Each is harmed as many times more as the other is heavier than it, but never more than this, nor less than one over this.
-@export_range(1.0, 20.0, 0.5) var fltWeightMost: float = 6.0
+@export_range(1.0, 20.0, 0.5) var fltWeightMost: float = 3.0
 ## Touches that meet slower than this are only a push, metres a second.
 @export_range(0.0, 10.0, 0.1) var fltLeast: float = 2.5
 ## Seconds before the same two can harm each other again.
