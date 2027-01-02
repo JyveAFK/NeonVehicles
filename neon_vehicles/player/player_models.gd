@@ -206,7 +206,8 @@ static func from_recipe(resRecipe: VehicleRecipe, intPaint: int) -> Node3D:
 		var vc3Sign: Vector3 = Vector3(0.0, vc3Size.y, 0.3)
 		for trnSign: Transform3D in VehicleKit.spots(dicMounts, "Sign"):
 			vc3Sign = trnSign.origin + Vector3(0.0, 0.11, 0.0) + vc3Lift
-		_box(nodRoot, "Sign", vc3Sign, Vector3(0.7, 0.22, 0.2), COL_CAP, 1.5)
+		# Deeper than the beacons (0.2 m), or their faces flicker where the two meet.
+		_box(nodRoot, "Sign", vc3Sign, Vector3(0.7, 0.22, 0.22), COL_CAP, 1.5)
 	if dicMounts.has("Delivery"):
 		_box(nodHolder, "Delivery", dicMounts["Delivery"].origin + vc3Lift, Vector3(0.44, 0.34, 0.42), COL_JACKET)
 	if dicMounts.has("Rider"):
