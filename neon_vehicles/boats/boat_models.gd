@@ -62,6 +62,12 @@ static func mesh(intKind: int, matBoat: Material) -> ArrayMesh:
 	return mshOut
 
 
+## Its hull alone, without what reaches out over the water or is towed: what the foam along it is sized by.
+static func hull(intKind: int) -> AABB:
+	var vc4Hull: Vector4 = ARR_HULLS[intKind]
+	return AABB(Vector3(-vc4Hull.y * 0.5, -vc4Hull.w, -vc4Hull.x * 0.5), Vector3(vc4Hull.y, vc4Hull.z + vc4Hull.w, vc4Hull.x))
+
+
 ## What is solid of each: its hull in two boxes, the bow's narrower, and what stands on it.
 static func solid(intKind: int) -> Array[AABB]:
 	var vc4Hull: Vector4 = ARR_HULLS[intKind]
@@ -93,7 +99,7 @@ static func _hull(objTool: SurfaceTool, vc4Hull: Vector4, colSide: Color, colDec
 	var arrKeel: Array[Vector3] = _outline(vc4Hull, 0.72, -vc4Hull.w)
 	for intI: int in range(arrTop.size()):
 		var intNext: int = (intI + 1) % arrTop.size()
-		var vc3Out: Vector3 = (arrTop[intNext] - arrTop[intI]).cross(Vector3.UP)
+		var vc3Out: Vector3 = Vector3.UP.cross(arrTop[intNext] - arrTop[intI])
 		_four(objTool, arrLine[intI], arrLine[intNext], arrTop[intNext], arrTop[intI], vc3Out, colSide)
 		_four(objTool, arrKeel[intI], arrKeel[intNext], arrLine[intNext], arrLine[intI], vc3Out, COL_RUST)
 		if intI > 0 and intI < arrTop.size() - 1:

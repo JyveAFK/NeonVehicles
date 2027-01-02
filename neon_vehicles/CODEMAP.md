@@ -37,7 +37,7 @@ Vehicles made in the editor are saved in `own_vehicles/`, at the top of the proj
 
 ## neon_vehicles/boats/ (boats for the background)
 
-- `boat_models.gd` (`BoatModels`): six boats nobody rides, made in code, small ones first: their look (`mesh`), speed, and what is solid (`solid`). Whoever has water sails them. Add one: a row in each of its lists, and a case in `mesh`.
+- `boat_models.gd` (`BoatModels`): six boats nobody rides, made in code, small ones first: their look (`mesh`), speed, hull (`hull`, for the foam along it), and what is solid (`solid`). Whoever has water sails them. Add one: a row in each of its lists, and a case in `mesh`.
 
 ## neon_vehicles/models/ (your own models, ModelOverride)
 
