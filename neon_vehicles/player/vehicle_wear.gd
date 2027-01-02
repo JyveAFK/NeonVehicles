@@ -14,7 +14,7 @@ extends Node3D
 ## do to it (Rider.damage_share and its neighbours).
 ##
 ## A crash is a hit against something solid that the vehicle reports (hit_wall), one with the traffic
-## (Rider.knocked), or coming down too fast.
+## or with somebody who rams you (Rider.knocked), or coming down too fast.
 
 signal crashed(objHit: VehicleHit)
 ## Any knock against something solid or hard landing, also the small ones that cost nothing (GameJuice). The
@@ -255,11 +255,16 @@ func _underneath(intMode: int) -> Vector3:
 
 func _on_knocked(objHit: VehicleHit) -> void:
 	intLast = -1 # That change of speed has been counted.
+	if objHit is RamHit:
+		# Whoever rams you sees to it that one blow counts once.
+		if (objHit as RamHit).fltHarm > 0.0 and nodPlayer.is_driving():
+			_crash(nodPlayer.intMode, objHit, true)
+		return
 	if fltQuiet <= 0.0 and objHit.fltHardness >= HitFeel.FLT_CRASH and nodPlayer.is_driving():
 		_crash(nodPlayer.intMode, objHit, true)
 
 
-## bolTraffic: with one of the other cars, which a ram bar takes.
+## bolTraffic: with one of the other cars, which a ram bar takes. A RamHit says itself how much it harms.
 func _crash(intMode: int, objHit: VehicleHit, bolTraffic: bool = false) -> void:
 	fltQuiet = FLT_QUIET
 	var resFeel: HitFeel = HitFeel.current()
@@ -267,7 +272,8 @@ func _crash(intMode: int, objHit: VehicleHit, bolTraffic: bool = false) -> void:
 	var fltShare: float = nodPlayer.ram_share(intMode) if bolTraffic else 1.0
 	var fltJob: float = nodPlayer.damage_times()
 	if VehicleOptions.bolCrashDamage:
-		arrDamage[intMode] = minf(arrDamage[intMode] + resFeel.fltDamageMost * objHit.fltHardness * fltShare * nodPlayer.damage_share(intMode) * fltJob, 100.0)
+		var fltHarm: float = (objHit as RamHit).fltHarm if objHit is RamHit else resFeel.fltDamageMost * objHit.fltHardness
+		arrDamage[intMode] = minf(arrDamage[intMode] + fltHarm * fltShare * nodPlayer.damage_share(intMode) * fltJob, 100.0)
 		fltStall = resFeel.stall_from(objHit.fltHardness) if fltShare >= 1.0 and fltJob >= 0.5 else 0.0
 		if has_engine(intMode) and arrDamage[intMode] > resSettings.fltSmokeFrom:
 			arrSmoke[intMode] = resSettings.fltSmoke
