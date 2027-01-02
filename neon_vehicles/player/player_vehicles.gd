@@ -1,7 +1,7 @@
 class_name PlayerVehicles
 extends RefCounted
-## The player's vehicles that come from the vehicle kit's cyberpunk set (the two trucks too), the hearse, and the six rare ones only a whole-shift
-## mission can bring, one row each, in the order of Rides.Mode from
+## The player's vehicles that come from the vehicle kit's cyberpunk set (the two trucks too), the hearse, the six rare ones only a whole-shift
+## mission can bring, and the cargo jetski, one row each, in the order of Rides.Mode from
 ## INT_FIRST on (LENT has none here): their recipe (neon_vehicles/kit/recipes/) and what is particular to driving them. The ten before them have their numbers
 ## where they are used. How each drives is its recipe's handling (neon_vehicles/player/handling/), its price what its parts cost
 ## (LoadoutSettings), and its room for pizzas is in game/loadout/loadout_settings.tres.
@@ -64,6 +64,8 @@ const ARR_ROWS: Array[Dictionary] = [
 		"good": "Rare. A fast car for bad roads, with room for a round."},
 	{"recipe": "rover_buggy", "half": Vector2(1.23, 2.65), "tall": 1.85, "cam": Vector3(9.2, 4.6, 1.9), "minutes": 13.0, "rough": true,
 		"good": "Rare. Made for another moon: floats over kerbs, hills and bumps."},
+	{"recipe": "cargo_jetski", "half": Vector2(0.64, 1.8), "tall": 1.25, "cam": Vector3(6.8, 3.6, 1.5), "minutes": 13.0,
+		"good": "Water only. Slower and steadier than the other jetski, with room for more."},
 ]
 ## Longer than this, half of it, metres, and its nose, tail and sides meet walls too (CarController.fltHalfLength), not only the ball it
 ## rolls on; and it stands further out at the pizza place, clear of the awning.
@@ -223,12 +225,22 @@ static func is_hover(intMode: int) -> bool:
 	return has(intMode) and recipe(intMode).intDrive == VehicleRecipe.Drive.HOVERBIKE
 
 
+static func is_jetski(intMode: int) -> bool:
+	return has(intMode) and recipe(intMode).intDrive == VehicleRecipe.Drive.JETSKI
+
+
 static func is_rough(intMode: int) -> bool:
 	return has(intMode) and bool(_row(intMode).get("rough", false))
 
 
-## A body to drive it with, set up but for its handling and model. cbWaterHeight: as HoverBikeController's.
+## A body to drive it with, set up but for its handling and model. cbWaterHeight: as HoverBikeController's, or JetskiController's.
 static func make_body(intMode: int, cbWaterHeight: Callable) -> Node3D:
+	if is_jetski(intMode):
+		var nodFloating: JetskiController = JetskiController.new()
+		nodFloating.cbWaterHeight = cbWaterHeight
+		nodFloating.fltEmptyHeight = tall(intMode) * 0.8
+		nodFloating.vc3Size = Vector3(half(intMode).x * 2.0, tall(intMode) + 0.45, half(intMode).y * 2.0)
+		return nodFloating
 	if is_hover(intMode):
 		var nodHover: HoverBikeController = HoverBikeController.new()
 		nodHover.cbWaterHeight = cbWaterHeight
@@ -318,7 +330,7 @@ static func box_at(intMode: int) -> Vector3:
 
 ## Its back wheels on the ground, for the water they throw up. None if it hovers.
 static func back_wheels(intMode: int) -> Array:
-	if is_hover(intMode):
+	if is_hover(intMode) or is_jetski(intMode):
 		return []
 	var vc2Half: Vector2 = half(intMode)
 	if is_motorbike(intMode):

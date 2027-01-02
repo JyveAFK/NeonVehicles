@@ -9,12 +9,12 @@ extends RefCounted
 enum Mode { FOOT, BICYCLE, HOVERBIKE, CAR, JETSKI, MICROLIGHT, COUPE, WEDGE, BIG_VAN, OFF_ROADER,
 	LONG_BUGGY, SMALL_TRUCK, SIX_WHEEL_VAN, GIANT_CAMPER, TINY_JET_CAR, STRETCHED_VAN, SCRAMBLER, FAT_TYRE_BIKE,
 	BIG_WHEEL_BIKE, SLEEK_BIKE, LIGHT_BIKE, JET_BIKE, JET_POD, LENT, HEARSE, HAULER, TANKER,
-	INTERCEPTOR, DRAGSTER, SALT_RACER, ENGINE_RACER, ARMOURED_COUPE, ROVER_BUGGY }
+	INTERCEPTOR, DRAGSTER, SALT_RACER, ENGINE_RACER, ARMOURED_COUPE, ROVER_BUGGY, CARGO_JETSKI }
 const STR_NAMES: Array[String] = ["on foot", "bicycle", "hoverbike", "car", "jetski", "microlight", "coupe", "wedge", "big van", "4WD van",
 	"long buggy", "small truck", "six wheel van", "giant camper", "tiny jet car", "stretched van", "scrambler", "fat tyre bike",
 	"big wheel bike", "sleek bike", "light bike", "jet bike", "jet pod", "lent vehicle", "hearse", "hauler", "tanker",
-	"interceptor", "dragster", "salt racer", "engine racer", "armoured coupe", "rover buggy"]
-const ARR_VEHICLES: Array[int] = [Mode.BICYCLE, Mode.HOVERBIKE, Mode.CAR, Mode.COUPE, Mode.WEDGE, Mode.BIG_VAN, Mode.OFF_ROADER, Mode.HEARSE, Mode.JETSKI, Mode.MICROLIGHT,
+	"interceptor", "dragster", "salt racer", "engine racer", "armoured coupe", "rover buggy", "cargo jetski"]
+const ARR_VEHICLES: Array[int] = [Mode.BICYCLE, Mode.HOVERBIKE, Mode.CAR, Mode.COUPE, Mode.WEDGE, Mode.BIG_VAN, Mode.OFF_ROADER, Mode.HEARSE, Mode.JETSKI, Mode.CARGO_JETSKI, Mode.MICROLIGHT,
 	Mode.SCRAMBLER, Mode.FAT_TYRE_BIKE, Mode.BIG_WHEEL_BIKE, Mode.SLEEK_BIKE, Mode.LIGHT_BIKE, Mode.LONG_BUGGY,
 	Mode.SMALL_TRUCK, Mode.SIX_WHEEL_VAN, Mode.GIANT_CAMPER, Mode.TINY_JET_CAR, Mode.STRETCHED_VAN, Mode.HAULER, Mode.TANKER, Mode.JET_BIKE, Mode.JET_POD,
 	Mode.INTERCEPTOR, Mode.DRAGSTER, Mode.SALT_RACER, Mode.ENGINE_RACER, Mode.ARMOURED_COUPE, Mode.ROVER_BUGGY, Mode.LENT]
@@ -56,6 +56,11 @@ static func is_car(intWhich: int) -> bool:
 ## On the hoverbike, or one of the jet bikes.
 static func is_hover(intWhich: int) -> bool:
 	return intWhich == Mode.HOVERBIKE or PlayerVehicles.is_hover(intWhich)
+
+
+## On either jetski, which only go on water.
+static func is_jetski(intWhich: int) -> bool:
+	return intWhich == Mode.JETSKI or PlayerVehicles.is_jetski(intWhich)
 
 
 ## What flies, or hovers high enough: the hoverbike, a jet bike or the microlight.
@@ -100,6 +105,8 @@ static func back_wheels(intMode: int) -> Array:
 ## Your outlines from above, in metres to your right and behind you, each with the heights over your
 ## origin it is solid between: [PackedVector2Array, from, to]. fltBall: the radius of the ball a car rolls on.
 static func shapes_of(intMode: int, fltBall: float) -> Array[Array]:
+	if is_jetski(intMode):
+		return []
 	match intMode:
 		Mode.FOOT:
 			return [[_box(0.3, 0.3), 0.0, 1.8]]
@@ -107,8 +114,6 @@ static func shapes_of(intMode: int, fltBall: float) -> Array[Array]:
 			return [[_box(0.45, 0.9), 0.0, 1.6]]
 		Mode.HOVERBIKE:
 			return [[_box(0.4, 1.1), -0.4, 0.4]]
-		Mode.JETSKI:
-			return []
 		Mode.MICROLIGHT:
 			var vc3Wing: Vector3 = MicrolightController.VC3_WING_SIZE
 			return [[_box(1.0, 1.7), 0.0, 2.0], [_box(vc3Wing.x * 0.5, vc3Wing.z * 0.5),

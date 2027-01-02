@@ -63,6 +63,9 @@ Written in `neon_vehicles/player/` and `game/ui/city_map_view.gd`. Not yet run i
   Where the giant sea wall stands there are none on the sea; lakes keep theirs.
 - **Jetski**: about 94 km/h, 136 with Shift. Only on water; it grounds on a beach and can back off. The wake is
   a mesh made from where it went, moved with the floating origin.
+- **Cargo jetski** (`PlayerVehicles`, `CARGO_JETSKI`; Jyve 2027-01-02 wants two that look different and go at different speeds, the rest is Claude's pick): two narrow hulls
+  with turned-up bows under a broad deck, a console with a screen, and a flat bed with rails behind the seat. 1.3 m wide and 3.7 m long, where the other is 1.1 by 3.3 m.
+  About 75 km/h, 102 with Shift, steadier and slower to turn, with room for 10 units (the other has 6). Same controller, `handling/cargo_jetski.tres`.
 - **Microlight** (Jyve 2026-12-27; tested in Godot in the cloud): VehicleControllers' microlight, flying by the same
   numbers except the engine's climb (6 m/s instead of 2.5, so it clears the towers: about 4.5 m/s net). Shift runs the engine and
   takes off in about 13 m; S nose up (brakes on the ground, then backs up), W nose down, A / D bank. 5 minutes of

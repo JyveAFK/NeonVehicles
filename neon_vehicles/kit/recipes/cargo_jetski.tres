@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="VehicleRecipe" format=3]
+
+[ext_resource type="Script" path="res://neon_vehicles/kit/kit_fitting.gd" id="1_vuaus"]
+[ext_resource type="Script" path="res://neon_vehicles/kit/vehicle_recipe.gd" id="2_kh2ha"]
+[ext_resource type="Resource" path="res://neon_vehicles/player/handling/cargo_jetski.tres" id="3_handling"]
+
+[sub_resource type="Resource" id="Resource_rack"]
+script = ExtResource("1_vuaus")
+strPart = "rack_rails"
+strMount = "Rack"
+
+[sub_resource type="Resource" id="Resource_ykt2q"]
+script = ExtResource("1_vuaus")
+strPart = "seat"
+strMount = "Seat"
+
+[sub_resource type="Resource" id="Resource_ibw08"]
+script = ExtResource("1_vuaus")
+strPart = "handlebars"
+strMount = "Bars"
+
+[sub_resource type="Resource" id="Resource_ecoy6"]
+script = ExtResource("1_vuaus")
+strPart = "glow_strip"
+strMount = "Glow"
+
+[sub_resource type="Resource" id="Resource_awf57"]
+script = ExtResource("1_vuaus")
+strPart = "lamp_twin"
+strMount = "Lamp"
+
+[sub_resource type="Resource" id="Resource_j7dwo"]
+script = ExtResource("1_vuaus")
+strPart = "lamp_tail"
+strMount = "Tail"
+
+[resource]
+script = ExtResource("2_kh2ha")
+strName = "cargo jetski"
+strBody = "cargo_jetski"
+arrFittings = Array[ExtResource("1_vuaus")]([SubResource("Resource_rack"), SubResource("Resource_ykt2q"), SubResource("Resource_ibw08"), SubResource("Resource_ecoy6"), SubResource("Resource_awf57"), SubResource("Resource_j7dwo")])
+intDrive = 2
+resHandling = ExtResource("3_handling")
+intCarries = 10
+intChassis = 0
+strWheel = ""
+bolOwnPaint = true
+colPaint = Color(0.8, 0.62, 0.12, 1)
+bolOwnSecond = true
+colSecond = Color(0.1, 0.16, 0.2, 1)
+fltWeight = 430.0
